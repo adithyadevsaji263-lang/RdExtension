@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redirect Closer test page</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { margin-bottom: 0.25rem; }
+    .case { border: 1px solid #d1d5db; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .case h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+    .expect { margin: 0 0 0.75rem; color: #4b5563; font-size: 0.95rem; }
+    .keep { color: #15803d; font-weight: 600; }
+    .close { color: #b91c1c; font-weight: 600; }
+    .box { background: #f3f4f6; border: 2px dashed #9ca3af; border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; }
+    button { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+    #status { margin-top: 0.5rem; color: #4b5563; min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <h1>Redirect Closer test page</h1>
+  <p>Load the extension, then try each case. With the extension on, the result should match what is written under each title. Every test opens <code>example.com</code> or <code>example.org</code>.</p>
+
+  <section class="case">
+    <h2>1. Normal link</h2>
+    <p class="expect">Expected: tab <span class="keep">stays open</span>.</p>
+    <a href="https://example.org" target="_blank" rel="noopener">Open example.org in a new tab</a>
+  </section>
+
+  <section class="case">
+    <h2>2. Click anywhere (click hijack)</h2>
+    <p class="expect">Clicking blank space opens a tab. Expected: tab <span class="close">is closed</span>.</p>
+    <div class="box" id="hijack">Click anywhere in this box</div>
+  </section>
+
+  <section class="case">
+    <h2>3. Popunder</h2>
+    <p class="expect">The link opens example.org and a script also opens example.com. Expected: example.org <span class="keep">stays</span>, example.com <span class="close">is closed</span>.</p>
+    <a href="https://example.org" target="_blank" rel="noopener" id="popunder">Open example.org (with a hidden extra tab)</a>
+  </section>
+
+  <section class="case">
+    <h2>4. Delayed popup</h2>
+    <p class="expect">Click the button, then wait. After 3 seconds a tab opens with no click behind it. Expected: tab <span class="close">is closed</span>.</p>
+    <button id="delayed">Start 3 second timer</button>
+    <div id="status"></div>
+  </section>
+
+  <script>
+    document.getElementById("hijack").addEventListener("click", function () {
+      window.open("https://example.com", "_blank");
+    });
+
+    document.getElementById("popunder").addEventListener("click", function () {
+      window.open("https://example.com", "_blank");
+    });
+
+    document.getElementById("delayed").addEventListener("click", function () {
+      var status = document.getElementById("status");
+      status.textContent = "Timer started, don't click anything for 3 seconds...";
+      setTimeout(function () {
+        window.open("https://example.com", "_blank");
+        status.textContent = "Popup attempted.";
+      }, 3000);
+    });
+  </script>
+</body>
+</html>
